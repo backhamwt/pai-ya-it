@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ป้ายยาไอที - รีวิวแต่งโต๊ะคอมคุมโทน ป้ายยา Gadget ในฝัน</title>
+  <meta name="description" content="แหล่งรวมรีวิวของตกแต่งโต๊ะคอมพิวเตอร์และแกดเจ็ตคุมโทนเพื่อสุขภาพและสไตล์การแต่งห้องที่อบอุ่น ชี้เป้าโปรโมชัน Shopee/Lazada">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">💻</div>
+      <div class="logo-text">ป้ายยาไอที</div>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="active">หน้าแรกบล็อก</a>
+      <a href="admin.html">แดชบอร์ดหลังบ้าน</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Intro -->
+    <div id="blog-hero" class="hero">
+      <h1>รีวิวแต่งโต๊ะคอม <span>ป้ายยาไอที</span></h1>
+      <p>ชี้เป้าไอเทมจัดโต๊ะคอมคุมโทน อุปกรณ์เพื่อสุขภาพ และ Gadget ตกแต่งห้องเพื่อสร้างสเปซการทำงานในฝัน</p>
+    </div>
+
+    <!-- Blog Posts Container -->
+    <div id="blog-content">
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <p>กำลังโหลดบทความรีวิวล่าสุด...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer style="text-align: center; padding: 2rem 0; color: var(--text-secondary); font-size: 0.85rem; border-top: 1px solid var(--panel-border); margin-top: 4rem;">
+    <p>© 2026 AutoAffiliate Thai. สงวนลิขสิทธิ์. ลิงก์บางส่วนในเว็บไซต์เป็นลิงก์พันธมิตร (Affiliate)</p>
+  </footer>
+
+  <script>
+    // Simple SPA State Router
+    let articles = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadArticles();
+    });
+
+    async function loadArticles() {
+      const container = document.getElementById("blog-content");
+      try {
+        const response = await fetch("/api/articles");
+        if (!response.ok) throw new Error("Failed to fetch articles");
+        articles = await response.json();
+        
+        // Check URL for specific article hash e.g. #article-1
+        const hash = window.location.hash;
+        if (hash.startsWith("#article-")) {
+          const articleId = hash.replace("#article-", "");
+          showArticleDetail(articleId);
+        } else {
+          renderBlogList();
+        }
+
+        // Listen for back/forward navigation
+        window.addEventListener("hashchange", () => {
+          const newHash = window.location.hash;
+          if (newHash.startsWith("#article-")) {
+            const articleId = newHash.replace("#article-", "");
+            showArticleDetail(articleId);
+          } else {
+            renderBlogList();
+          }
+        });
+
+      } catch (error) {
+        container.innerHTML = `
+          <div class="alert alert-error">
+            เกิดข้อผิดพลาดในการโหลดบทความ: ${error.message}
+          </div>
+        `;
+      }
+    }
+
+    function renderBlogList() {
+      const container = document.getElementById("blog-content");
+      const hero = document.getElementById("blog-hero");
+      hero.style.display = "block";
+      
+      if (articles.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card" style="text-align: center; padding: 3rem;">
+            <h3>ยังไม่มีบทความรีวิวสินค้าในขณะนี้</h3>
+            <p style="color: var(--text-secondary); margin-top: 1rem;">เข้าสู่ <a href="admin.html" style="color: #00f2fe; text-decoration: underline;">ระบบจัดการหลังบ้าน</a> เพื่อสั่งงาน AI สร้างบทความแรกของคุณ!</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '<div class="blog-grid">';
+      articles.forEach(article => {
+        const date = new Date(article.createdAt).toLocaleDateString("th-TH", {
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+        
+        const tagsHtml = (article.tags || []).map(t => `<span class="tag">#${t}</span>`).join(" ");
+
+        html += `
+          <div class="glass-card blog-post">
+            <div class="tag-list">${tagsHtml}</div>
+            <h2>${article.title}</h2>
+            <p>${article.summary}</p>
+            <div class="post-meta">
+              <span>📅 ${date}</span>
+              <a href="#article-${article.id}" class="btn btn-primary btn-sm">อ่านรีวิวเจาะลึก</a>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+      document.title = "ป้ายยาไอที - รีวิวแต่งโต๊ะคอมคุมโทน ป้ายยา Gadget ในฝัน";
+    }
+
+    async function showArticleDetail(id) {
+      const container = document.getElementById("blog-content");
+      const hero = document.getElementById("blog-hero");
+      hero.style.display = "none";
+
+      const article = articles.find(a => a.id === id);
+      if (!article) {
+        container.innerHTML = `
+          <div class="alert alert-error">ไม่พบบทความรีวิวที่ต้องการ</div>
+          <a href="#" class="back-btn">← กลับไปหน้าแรก</a>
+        `;
+        return;
+      }
+
+      const date = new Date(article.createdAt).toLocaleDateString("th-TH", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      // Get settings (for affiliate tracking sub-ids)
+      let shopeeSubId = "your-shopee-subid-here";
+      let lazadaSubId = "your-lazada-subid-here";
+      try {
+        const settingsRes = await fetch("/api/settings");
+        if (settingsRes.ok) {
+          const settings = await settingsRes.json();
+          shopeeSubId = settings.shopeeSubId;
+          lazadaSubId = settings.lazadaSubId;
+        }
+      } catch (e) {
+        console.error("Error loading settings:", e);
+      }
+
+      // Format body text (convert Markdown style to basic HTML elements)
+      const formattedBody = formatMarkdown(article.content);
+
+      // Generate shopping links box
+      let shoppingHtml = "";
+      if (article.products && article.products.length > 0) {
+        shoppingHtml = `
+          <div class="shopping-box">
+            <div class="shopping-title">🛍️ ชี้เป้าแหล่งซื้อสินค้าพร้อมส่วนลดพิเศษ</div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">(คลิกด้านล่างเพื่อไปยังหน้าร้านค้าอย่างเป็นทางการและรับส่วนลด)</p>
+        `;
+        
+        article.products.forEach(p => {
+          const isShopee = p.affiliateLink === "shopee";
+          const storeName = isShopee ? "Shopee" : "Lazada";
+          const subId = isShopee ? shopeeSubId : lazadaSubId;
+          
+          // Formulate realistic-looking affiliate link
+          const baseUrl = isShopee 
+            ? `https://shopee.co.th/search?keyword=${encodeURIComponent(p.name)}`
+            : `https://www.lazada.co.th/catalog/?q=${encodeURIComponent(p.name)}`;
+          
+          const affiliateUrl = `${baseUrl}&subid=${encodeURIComponent(subId)}`;
+
+          shoppingHtml += `
+            <div class="product-row">
+              <div class="product-info">
+                <span class="product-name">${p.name}</span>
+                <span class="product-price">ราคาประมาณ: ${p.price}</span>
+              </div>
+              <a href="${affiliateUrl}" target="_blank" class="buy-btn ${isShopee ? 'buy-shopee' : 'buy-lazada'}" onclick="trackAffiliateClick('${article.id}', '${p.name}', '${storeName}')">
+                ซื้อที่ ${storeName} →
+              </a>
+            </div>
+          `;
+        });
+        
+        shoppingHtml += "</div>";
+      }
+
+      container.innerHTML = `
+        <div class="article-view">
+          <a href="#" class="back-btn">← กลับหน้าแรกบล็อก</a>
+          <div class="tag-list">${(article.tags || []).map(t => `<span class="tag">#${t}</span>`).join(" ")}</div>
+          <h1>${article.title}</h1>
+          <div class="article-meta-header">
+            <span>📅 เขียนเมื่อ: ${date}</span>
+            <span>👁️ ยอดเข้าชม: ${((article.clicks || 0) * 10) + 12} ครั้ง</span>
+            <span>📊 อัตราการกดลิงก์: ${article.clicks || 0} คลิก</span>
+          </div>
+          <div class="article-body">
+            ${formattedBody}
+          </div>
+          ${shoppingHtml}
+          <div style="text-align: center; margin-top: 3rem;">
+            <a href="#" class="btn btn-secondary">← กลับหน้าแรกบล็อก</a>
+          </div>
+        </div>
+      `;
+      
+      document.title = `${article.title} - ป้ายยาไอที`;
+      window.scrollTo(0, 0);
+    }
+
+    // Helper: Track click in our local DB before opening link
+    async function trackAffiliateClick(articleId, productName, storeName) {
+      try {
+        await fetch(`/api/articles/${articleId}/click`, {
+          method: "POST"
+        });
+        console.log(`Tracked click for article ${articleId}: ${productName} on ${storeName}`);
+      } catch (error) {
+        console.error("Error tracking click:", error);
+      }
+    }
+
+    // Simple parser to turn Markdown text into HTML tags
+    function formatMarkdown(text) {
+      if (!text) return "";
+      
+      let html = text;
+      
+      // Escape HTML entities to prevent XSS
+      html = html
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      // Headings
+      html = html.replace(/^## (.*?)$/gm, "<h2>$1</h2>");
+      html = html.replace(/^### (.*?)$/gm, "<h3>$1</h3>");
+      html = html.replace(/^#### (.*?)$/gm, "<h4>$1</h4>");
+      
+      // Bold text
+      html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      
+      // Bullet lists
+      // Split by newline and wrap groups of "* item" in <ul>
+      let lines = html.split("\n");
+      let inList = false;
+      
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        if (line.startsWith("* ")) {
+          let content = line.substring(2);
+          if (!inList) {
+            lines[i] = "<ul><li>" + content + "</li>";
+            inList = true;
+          } else {
+            lines[i] = "<li>" + content + "</li>";
+          }
+        } else {
+          if (inList) {
+            lines[i-1] += "</ul>";
+            inList = false;
+          }
+        }
+      }
+      if (inList) {
+        lines[lines.length - 1] += "</ul>";
+      }
+      html = lines.join("\n");
+
+      // Divider
+      html = html.replace(/^---$/gm, "<hr style='border: none; border-top: 1px solid var(--panel-border); margin: 2rem 0;'>");
+
+      // Handle Markdown Tables
+      let inTable = false;
+      lines = html.split("\n");
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        if (line.startsWith("|")) {
+          // Skip divider rows e.g. |---|---|
+          if (line.includes("---") || line.includes(":-")) {
+            lines[i] = "";
+            continue;
+          }
+          
+          let cells = line.split("|").slice(1, -1).map(c => c.trim());
+          let isHeader = !inTable;
+          
+          let rowHtml = "<tr>";
+          cells.forEach(cell => {
+            if (isHeader) {
+              rowHtml += `<th>${cell}</th>`;
+            } else {
+              rowHtml += `<td>${cell}</td>`;
+            }
+          });
+          rowHtml += "</tr>";
+          
+          if (!inTable) {
+            lines[i] = "<table><thead>" + rowHtml + "</thead><tbody>";
+            inTable = true;
+          } else {
+            lines[i] = rowHtml;
+          }
+        } else {
+          if (inTable) {
+            lines[i-1] += "</tbody></table>";
+            inTable = false;
+          }
+        }
+      }
+      if (inTable) {
+        lines[lines.length - 1] += "</tbody></table>";
+      }
+      html = lines.join("\n");
+
+      // Double newlines to paragraphs (avoid wrapping tags in paragraphs)
+      html = html.split("\n\n").map(p => {
+        let trimmed = p.trim();
+        if (!trimmed) return "";
+        if (trimmed.startsWith("<h") || trimmed.startsWith("<ul") || trimmed.startsWith("<li") || trimmed.startsWith("<table") || trimmed.startsWith("<tr") || trimmed.startsWith("<hr")) {
+          return trimmed;
+        }
+        return `<p>${trimmed}</p>`;
+      }).join("\n");
+
+      return html;
+    }
+  </script>
+</body>
+</html>
